@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Road-Trip Cost Calculator</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+ 
+  <header class="site-header">
+    <a class="brand" href="/">Road-Trip Cost Calculator</a>
+    <nav aria-label="Main">
+      <a href="/">Calculator</a>
+      <a href="/about">About</a>
+      <a href="/api/history">History (JSON)</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>What will this trip cost?</h1>
+    <p class="lead">Enter your route and fuel details. All prices are in Kazakhstani tenge (KZT).</p>
+
+    {{errorSummary}}
+
+   
+    <form action="/calculate" method="post">
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="distance">Distance (km)</label>
+          <input id="distance" name="distance" type="number" inputmode="decimal"
+                 required min="0.01" max="100000" step="any"
+                 placeholder="e.g. 1200" value="{{distance}}" aria-describedby="distance-error">
+          {{distanceError}}
+        </div>
+
+        <div class="field">
+          <label for="consumption">Fuel consumption (L/100 km)</label>
+          <input id="consumption" name="consumption" type="number" inputmode="decimal"
+                 required min="0.01" max="100" step="any"
+                 placeholder="e.g. 7.5" value="{{consumption}}" aria-describedby="consumption-error">
+          {{consumptionError}}
+        </div>
+
+        <div class="field">
+          <label for="fuelPrice">Fuel price (KZT/L)</label>
+          <input id="fuelPrice" name="fuelPrice" type="number" inputmode="decimal"
+                 required min="0.01" max="10000" step="any"
+                 placeholder="e.g. 260" value="{{fuelPrice}}" aria-describedby="fuelPrice-error">
+          {{fuelPriceError}}
+        </div>
+
+        <div class="field">
+          <label for="passengers">Passengers (including the driver)</label>
+          <input id="passengers" name="passengers" type="number" inputmode="numeric"
+                 required min="1" max="100" step="1"
+                 value="{{passengers}}" aria-describedby="passengers-error">
+          {{passengersError}}
+        </div>
+
+        <div class="field">
+          <label for="tollCosts">Toll costs (KZT)</label>
+          <input id="tollCosts" name="tollCosts" type="number" inputmode="decimal"
+                 min="0" max="10000000" step="any"
+                 value="{{tollCosts}}" aria-describedby="tollCosts-error">
+          <p class="hint">Optional. Leave empty or type 0 if there are no tolls.</p>
+          {{tollCostsError}}
+        </div>
+
+      </div>
+
+      <button type="submit" class="button">Calculate cost</button>
+    </form>
+
+    <p class="more"><a href="/api/history">See recent history (JSON)</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Dauren Serikbay — Student ID: &lt;YOUR_STUDENT_ID&gt;</p>
+  </footer>
+</body>
+</html>
