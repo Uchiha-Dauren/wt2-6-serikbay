@@ -87,7 +87,7 @@ Any unexpected server problem (for example a corrupted `history.json`) returns a
 ### Try it with curl
 
 ```bash
-# JSON API (valid)
+
 curl "http://localhost:3000/api/calculate?distance=300&consumption=7.5&fuelPrice=280&passengers=3&tollCosts=2000"
 
 
@@ -113,7 +113,5 @@ The browser blocks invalid values before sending the form (client-side validatio
 I used CommonJS (`require` / `module.exports`) in every file so the module syntax is consistent, and I kept `calculateTrip` a pure function so it can be unit-tested without starting a server. Validation checks the raw strings before calling `Number()`, so an empty field is reported as missing instead of silently becoming 0, and all field errors are returned at once. Every read and write of `data/history.json` goes through one promise queue, so two requests at the same moment cannot overwrite each other's records. All routes live in one `Map`, which makes it easy to tell 404 (unknown path) from 405 (known path, wrong method) and to build the `Allow` header. Only the HTML form (`POST /calculate`) saves history, because `GET /api/calculate` should have no side effects.
 
 ## Notes
-
-
-# wt2-6-serikbay
+SERIKBAY DAUREN -SE-2524
 # wt2-6-serikbay
