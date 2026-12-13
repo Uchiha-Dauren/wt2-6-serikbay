@@ -2,7 +2,7 @@
 
 Assignment 1 — **Server-Side Programming Fundamentals with Node.js**
 Course: Web Technologies 2 (Back End)
-Student: Dauren Serikbay — Student ID: `<YOUR_STUDENT_ID>`
+Student: Dauren Serikbay 
 
 A web app built with **pure Node.js** (built-in modules only: `http`, `fs/promises`, `url`, `crypto`, `path`, `node:test`, `node:assert`). There are **no runtime dependencies**: no Express, no body-parser, no third-party packages.
 
