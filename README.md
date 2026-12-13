@@ -114,6 +114,6 @@ I used CommonJS (`require` / `module.exports`) in every file so the module synta
 
 ## Notes
 
-- Replace the `<YOUR_STUDENT_ID>` placeholder with your real ID: footer of `public/index.html`, `STUDENT_ID` in `lib/views.js`, and this README. (Search the project for `YOUR_STUDENT_ID`.)
-- Extra tests for the validation module are in `tests/validate.test.js`.
+
+# wt2-6-serikbay
 # wt2-6-serikbay
