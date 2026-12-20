@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<section class="card">
+  <h1><%= title %></h1>
+
+  <% if (errors) { %>
+    <div class="alert alert-error">
+      <strong>Please fix the following errors:</strong>
+      <ul>
+        <% Object.values(errors).forEach((msg) => { %>
+          <li><%= msg %></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form method="POST" action="<%= action %>" class="form-grid" novalidate>
+    <div class="field">
+      <label for="title">Title</label>
+      <input id="title" name="title" type="text" required minlength="2" maxlength="120" value="<%= trip.title || '' %>">
+    </div>
+
+    <div class="field">
+      <label for="country">Country code (ISO, e.g. KZ, JP, CH)</label>
+      <input id="country" name="country" type="text" required minlength="2" maxlength="2" value="<%= trip.country || '' %>">
+    </div>
+
+    <div class="field">
+      <label for="startDate">Start date</label>
+      <input id="startDate" name="startDate" type="date" required value="<%= trip.startDate || '' %>">
+    </div>
+
+    <div class="field">
+      <label for="endDate">End date</label>
+      <input id="endDate" name="endDate" type="date" required value="<%= trip.endDate || '' %>">
+    </div>
+
+    <div class="field">
+      <label for="budget">Budget (KZT)</label>
+      <input id="budget" name="budget" type="number" required min="0" max="100000000" step="1" value="<%= trip.budget !== undefined ? trip.budget : '' %>">
+    </div>
+
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status" required>
+        <option value="planned" <%= trip.status === 'planned' ? 'selected' : '' %>>Planned</option>
+        <option value="ongoing" <%= trip.status === 'ongoing' ? 'selected' : '' %>>Ongoing</option>
+        <option value="done" <%= trip.status === 'done' ? 'selected' : '' %>>Done</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit"><%= submitLabel %></button>
+      <a class="btn" href="<%= trip.id ? `/trips/${trip.id}` : '/trips' %>">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

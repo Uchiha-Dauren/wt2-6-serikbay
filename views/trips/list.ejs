@@ -1,0 +1,77 @@
+<%- include('../partials/header') %>
+
+<section class="card">
+  <div class="page-head">
+    <h1>Trips</h1>
+    <a class="btn btn-primary" href="/trips/new">+ New Trip</a>
+  </div>
+
+  <% if (message) { %>
+    <div class="alert alert-success"><%= message %></div>
+  <% } %>
+
+  <form method="GET" action="/trips" class="filter-form">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="text" name="q" value="<%= query.q %>" placeholder="Title or country...">
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All statuses</option>
+        <option value="planned" <%= query.status === 'planned' ? 'selected' : '' %>>Planned</option>
+        <option value="ongoing" <%= query.status === 'ongoing' ? 'selected' : '' %>>Ongoing</option>
+        <option value="done" <%= query.status === 'done' ? 'selected' : '' %>>Done</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="startDate" <%= query.sort === 'startDate' ? 'selected' : '' %>>Start date</option>
+        <option value="budget" <%= query.sort === 'budget' ? 'selected' : '' %>>Budget</option>
+        <option value="title" <%= query.sort === 'title' ? 'selected' : '' %>>Title</option>
+        <option value="country" <%= query.sort === 'country' ? 'selected' : '' %>>Country</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="order">Order</label>
+      <select id="order" name="order">
+        <option value="asc" <%= query.order === 'asc' ? 'selected' : '' %>>Ascending</option>
+        <option value="desc" <%= query.order === 'desc' ? 'selected' : '' %>>Descending</option>
+      </select>
+    </div>
+    <div class="field-actions">
+      <button class="btn btn-primary" type="submit">Apply</button>
+      <a class="btn" href="/trips">Reset</a>
+    </div>
+  </form>
+
+  <% if (trips.length === 0) { %>
+    <p>No trips found matching your criteria.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Country</th>
+          <th>Dates</th>
+          <th>Budget (KZT)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% trips.forEach((trip) => { %>
+          <tr>
+            <td><a href="/trips/<%= trip.id %>"><%= trip.title %></a></td>
+            <td><%= trip.country %></td>
+            <td><%= trip.startDate %> &rarr; <%= trip.endDate %></td>
+            <td><%= trip.budget.toLocaleString('en-US') %></td>
+            <td><span class="badge badge-<%= trip.status %>"><%= trip.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>
