@@ -9,7 +9,7 @@ router.get('/about', (req, res) => {
   res.render('about', {
     title: 'About',
     studentName: 'Dauren Serikbay',
-    studentId: '<254423>',
+    studentId: '254423',
     variant: 6,
     domain: 'Travel Planner',
   });
