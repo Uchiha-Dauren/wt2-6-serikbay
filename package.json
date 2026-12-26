@@ -1,20 +1,23 @@
 {
   "name": "wt2-6-serikbay",
   "version": "1.0.0",
-  "description": "Assignment 1 - Web Technologies 2 (Back End). Variant 6: Travel Planner (road-trip cost calculator), pure Node.js.",
+  "description": "Assignment 3 - Web Technologies 2 (Back End). Variant 6: Travel Planner, Express 5 + PostgreSQL.",
   "main": "server.js",
   "private": true,
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "db:setup": "node db/setup.js"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   },
   "license": "ISC"
 }
