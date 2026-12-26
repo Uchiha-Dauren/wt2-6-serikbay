@@ -1,16 +1,13 @@
-const crypto = require('node:crypto');
 const repo = require('../models/trips.repository');
+const weatherClient = require('./open-meteo.client');
+const createHttpError = require('../lib/http-error');
 
 const ALLOWED_STATUSES = new Set(['planned', 'ongoing', 'done']);
 const ALLOWED_SORT_FIELDS = new Set(['title', 'country', 'startDate', 'endDate', 'budget', 'status']);
 const ALLOWED_ORDERS = new Set(['asc', 'desc']);
-
-function createHttpError(status, message, details = null) {
-  const err = new Error(message);
-  err.status = status;
-  if (details) err.details = details;
-  return err;
-}
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 50;
+const MAX_PAGE = 100000;
 
 function checkDateRange(startDate, endDate) {
   if (new Date(endDate) < new Date(startDate)) {
@@ -20,8 +17,8 @@ function checkDateRange(startDate, endDate) {
   }
 }
 
-async function listTrips(query = {}) {
-  const q = typeof query.q === 'string' ? query.q.trim().toLowerCase() : '';
+function parseListQuery(query) {
+  const q = typeof query.q === 'string' ? query.q.trim() : '';
   const status = typeof query.status === 'string' ? query.status.trim() : '';
   const sort = typeof query.sort === 'string' && query.sort.trim() !== '' ? query.sort.trim() : 'startDate';
   const order = typeof query.order === 'string' && query.order.trim() !== '' ? query.order.trim() : 'asc';
@@ -38,81 +35,78 @@ async function listTrips(query = {}) {
     throw createHttpError(400, `Invalid sort order: ${order}`);
   }
 
-  let trips = await repo.findAll();
+  return { q, status, sort, order };
+}
 
-  if (q) {
-    trips = trips.filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.country.toLowerCase().includes(q)
-    );
+function parsePageNumber(value, name, defaultValue, max) {
+  if (value === undefined) return defaultValue;
+  const number = Number(value);
+  if (!/^\d+$/.test(value) || number < 1 || number > max) {
+    throw createHttpError(400, `${name} must be a whole number from 1 to ${max}`);
   }
+  return number;
+}
 
-  if (status) {
-    trips = trips.filter((t) => t.status === status);
-  }
+async function listTrips(query = {}) {
+  return repo.findAll(parseListQuery(query));
+}
 
-  trips.sort((a, b) => {
-    const valA = a[sort];
-    const valB = b[sort];
-    let cmp = 0;
-    if (typeof valA === 'number' && typeof valB === 'number') {
-      cmp = valA - valB;
-    } else {
-      cmp = String(valA).localeCompare(String(valB));
-    }
-    return order === 'desc' ? -cmp : cmp;
-  });
+async function listTripsPage(query = {}) {
+  const filters = parseListQuery(query);
+  const page = parsePageNumber(query.page, 'page', 1, MAX_PAGE);
+  const limit = parsePageNumber(query.limit, 'limit', DEFAULT_LIMIT, MAX_LIMIT);
 
-  return trips;
+  const [data, total] = await Promise.all([
+    repo.findAll({ ...filters, limit, offset: (page - 1) * limit }),
+    repo.count(filters),
+  ]);
+  return { data, meta: { page, limit, total } };
 }
 
 async function getTripById(id) {
   return repo.findById(id);
 }
 
+async function addWeather(trip) {
+  const stops = await Promise.all(
+    trip.stops.map(async (stop) => {
+      try {
+        const weather = await weatherClient.getCurrentWeather(stop.place.latitude, stop.place.longitude);
+        return { ...stop, weather };
+      } catch {
+        return { ...stop, weather: null };
+      }
+    })
+  );
+  return { ...trip, stops };
+}
+
+function toTripFields(data) {
+  return { ...data, country: data.country.toUpperCase() };
+}
+
 async function createTrip(data) {
   checkDateRange(data.startDate, data.endDate);
-  const now = new Date().toISOString();
-  const trip = {
-    id: crypto.randomUUID(),
-    title: data.title.trim(),
-    country: data.country.trim().toUpperCase(),
-    startDate: data.startDate,
-    endDate: data.endDate,
-    budget: Number(data.budget),
-    status: data.status,
-    createdAt: now,
-    updatedAt: now,
-  };
-  return repo.create(trip);
+  return repo.create(toTripFields(data));
 }
 
 async function updateTrip(id, data) {
-  const existing = await repo.findById(id);
-  if (!existing) return null;
-
   checkDateRange(data.startDate, data.endDate);
-  const updated = {
-    ...existing,
-    title: data.title.trim(),
-    country: data.country.trim().toUpperCase(),
-    startDate: data.startDate,
-    endDate: data.endDate,
-    budget: Number(data.budget),
-    status: data.status,
-    updatedAt: new Date().toISOString(),
-  };
-  return repo.update(id, updated);
+  const trip = await repo.update(id, toTripFields(data));
+  if (!trip) throw createHttpError(404, `Trip not found: ${id}`);
+  return trip;
 }
 
 async function deleteTrip(id) {
-  return repo.remove(id);
+  const deleted = await repo.remove(id);
+  if (!deleted) throw createHttpError(404, `Trip not found: ${id}`);
 }
 
 module.exports = {
   listTrips,
+  listTripsPage,
   getTripById,
+  addWeather,
   createTrip,
   updateTrip,
   deleteTrip,
