@@ -1,4 +1,5 @@
 const tripsService = require('../services/trips.service');
+const mapDbError = require('../lib/db-errors');
 
 const tripSchema = {
   title: { type: 'string', label: 'Title', required: true, min: 2, max: 120 },
@@ -47,7 +48,8 @@ async function createPage(req, res) {
   try {
     const trip = await tripsService.createTrip(req.validated);
     res.redirect(303, `/trips/${trip.id}?msg=created`);
-  } catch (err) {
+  } catch (error) {
+    const err = mapDbError(error);
     if (err.status === 400 || err.status === 409) {
       return res.status(err.status).render('trips/form', {
         title: 'New Trip',
@@ -84,7 +86,8 @@ async function updatePage(req, res) {
   try {
     const updated = await tripsService.updateTrip(req.params.id, req.validated);
     res.redirect(303, `/trips/${updated.id}?msg=updated`);
-  } catch (err) {
+  } catch (error) {
+    const err = mapDbError(error);
     if (err.status === 400 || err.status === 409) {
       return res.status(err.status).render('trips/form', {
         title: `Edit: ${req.item.title}`,
@@ -103,14 +106,27 @@ async function deletePage(req, res) {
   res.redirect(303, '/trips?msg=deleted');
 }
 
-// JSON API
 async function listApi(req, res) {
-  const trips = await tripsService.listTrips(req.query);
-  res.json(trips);
+  res.json(await tripsService.listTripsPage(req.query));
 }
 
-function showApi(req, res) {
-  res.json(req.item);
+async function showApi(req, res) {
+  const trip = req.query.include === 'external' ? await tripsService.addExternal(req.item) : req.item;
+  res.json(trip);
+}
+
+async function createApi(req, res) {
+  const trip = await tripsService.createTrip(req.validated);
+  res.status(201).location(`/api/trips/${trip.id}`).json(trip);
+}
+
+async function updateApi(req, res) {
+  res.json(await tripsService.updateTrip(req.params.id, req.validated));
+}
+
+async function deleteApi(req, res) {
+  await tripsService.deleteTrip(req.params.id);
+  res.status(204).end();
 }
 
 module.exports = {
@@ -124,4 +140,7 @@ module.exports = {
   deletePage,
   listApi,
   showApi,
+  createApi,
+  updateApi,
+  deleteApi,
 };

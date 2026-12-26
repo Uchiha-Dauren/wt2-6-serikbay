@@ -1,0 +1,1502 @@
+{
+  "info": {
+    "name": "Travel Planner",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Trips and destinations",
+      "item": [
+        {
+          "name": "List trips",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has data and meta', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('array').with.lengthOf.at.most(5);",
+                  "  pm.expect(body.meta).to.have.all.keys('page', 'limit', 'total');",
+                  "  body.data.forEach((trip) => pm.expect(trip.status).to.eql('planned'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips?q=trip&status=planned&sort=budget&order=desc&page=1&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "trip"
+                },
+                {
+                  "key": "status",
+                  "value": "planned"
+                },
+                {
+                  "key": "sort",
+                  "value": "budget"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List destinations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is an array of destinations', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(body[0]).to.include.all.keys('id', 'name', 'country', 'latitude', 'longitude');",
+                  "});",
+                  "pm.collectionVariables.set('destinationId', pm.response.json()[0].id);",
+                  "pm.collectionVariables.set('secondDestinationId', pm.response.json()[1].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "destinations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create trip",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tripTitle', `Postman trip ${Date.now()}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('returns the created trip and Location', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.include.all.keys('id', 'title', 'country', 'startDate', 'endDate', 'budget', 'plannedCost', 'status');",
+                  "  pm.expect(pm.response.headers.get('Location')).to.eql(`/api/trips/${body.id}`);",
+                  "});",
+                  "pm.collectionVariables.set('tripId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{tripTitle}}\",\n  \"country\": \"KZ\",\n  \"startDate\": \"2027-07-01\",\n  \"endDate\": \"2027-07-10\",\n  \"budget\": 200000,\n  \"status\": \"planned\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update trip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns updated values', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('tripId'));",
+                  "  pm.expect(body.budget).to.eql(100000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{tripTitle}}\",\n  \"country\": \"KZ\",\n  \"startDate\": \"2027-07-01\",\n  \"endDate\": \"2027-07-10\",\n  \"budget\": 100000,\n  \"status\": \"planned\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add destination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('returns the created visit', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.tripId).to.eql(pm.collectionVariables.get('tripId'));",
+                  "  pm.expect(body).to.include({ visitOrder: 1, nights: 2, cost: 50000 });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}",
+                "destinations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationId\": \"{{destinationId}}\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List trip destinations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is an array with one destination', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('array').with.lengthOf(1);",
+                  "  pm.expect(body[0].destinationId).to.eql(pm.collectionVariables.get('destinationId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}",
+                "destinations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get trip with destinations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has nested destinations and planned cost', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.plannedCost).to.eql(50000);",
+                  "  pm.expect(body.destinations).to.have.lengthOf(1);",
+                  "  pm.expect(body.destinations[0]).to.have.all.keys('id', 'name', 'country', 'latitude', 'longitude', 'visitOrder', 'nights', 'cost');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get trip with external data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has weather, country and local budget', () => {",
+                  "  const { destinations, external } = pm.response.json();",
+                  "  pm.expect(destinations[0].weather).to.have.all.keys('temperatureC', 'windSpeedKmh', 'precipitationMm', 'observedAt', 'roadRisk');",
+                  "  pm.expect(external.country.code).to.eql('KZ');",
+                  "  pm.expect(external.budgetInLocalCurrency).to.eql(100000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}?include=external",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "external"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Report and external API",
+      "item": [
+        {
+          "name": "Costs by country",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('rows have aggregates', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(body[0]).to.have.all.keys('country', 'tripsCount', 'visitsCount', 'totalNights', 'totalCost', 'averageCost');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/costs-by-country?from=2026-01-01&to=2027-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "costs-by-country"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2027-12-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Weather by city",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has cleaned fields only', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(Object.keys(body)).to.have.lengthOf.at.most(10);",
+                  "  pm.expect(Number.isInteger(body.temperatureC)).to.eql(true);",
+                  "  pm.expect(body.roadRisk).to.be.oneOf(['low', 'medium', 'high']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/weather?q=Almaty",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "weather"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Almaty"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Weather by city from cache",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('comes from the cache', () => {",
+                  "  pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT');",
+                  "  pm.expect(pm.response.json().city).to.eql('Almaty');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/weather?q=Almaty",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "weather"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Almaty"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Country by code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has cleaned fields only', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys('code', 'name', 'capital', 'currency', 'currencyName', 'languages', 'rateToKzt');",
+                  "  pm.expect(body.currency).to.eql('JPY');",
+                  "  pm.expect(body.rateToKzt).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/country?q=JP",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "country"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "JP"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rate to KZT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has a rate', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys('currency', 'rateToKzt', 'updatedAt');",
+                  "  pm.expect(body.rateToKzt).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/rate?q=USD",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "rate"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "USD"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative",
+      "item": [
+        {
+          "name": "400 validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});",
+                  "pm.test('has field details', () => {",
+                  "  pm.expect(pm.response.json().details).to.have.all.keys('title', 'startDate', 'budget', 'status');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"A\",\n  \"country\": \"KZ\",\n  \"startDate\": \"01.07.2027\",\n  \"endDate\": \"2027-07-10\",\n  \"budget\": -5,\n  \"status\": \"unknown\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 bad id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/not-a-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "not-a-uuid"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 limit over 50",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips?limit=51",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "51"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 sort not in whitelist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips?sort=id;DROP TABLE trips",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "id;DROP TABLE trips"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 unknown destination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}",
+                "destinations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationId\": \"00000000-0000-4000-8000-000000000000\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 budget below planned cost",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{tripTitle}}\",\n  \"country\": \"KZ\",\n  \"startDate\": \"2027-07-01\",\n  \"endDate\": \"2027-07-10\",\n  \"budget\": 100,\n  \"status\": \"planned\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 report date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/costs-by-country?from=yesterday",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "costs-by-country"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "yesterday"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 weather without city",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/weather",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "weather"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 trip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 city",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/weather?q=zzqqxxyy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "weather"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "zzqqxxyy"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 country code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/country?q=Japan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "country"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Japan"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 currency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/rate?q=ZZZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "rate"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ZZZ"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "409 duplicate trip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{tripTitle}}\",\n  \"country\": \"KZ\",\n  \"startDate\": \"2027-07-01\",\n  \"endDate\": \"2027-07-10\",\n  \"budget\": 200000,\n  \"status\": \"planned\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "409 duplicate destination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}",
+                "destinations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationId\": \"{{destinationId}}\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "409 destination over budget",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}",
+                "destinations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinationId\": \"{{secondDestinationId}}\",\n  \"nights\": 1,\n  \"cost\": 60000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Destinations after rollback",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('rejected destination was not saved', () => {",
+                  "  pm.expect(pm.response.json()).to.have.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}",
+                "destinations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "409 delete trip with destinations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "502 weather service is down",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 502', () => pm.response.to.have.status(502));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadGateway');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{brokenApiUrl}}/api/external/weather?q=Almaty",
+              "host": [
+                "{{brokenApiUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "weather"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Almaty"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Delete",
+      "item": [
+        {
+          "name": "Remove destination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));",
+                  "pm.test('body is empty', () => {",
+                  "  pm.expect(pm.response.text()).to.eql('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations/{{destinationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}",
+                "destinations",
+                "{{destinationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete trip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));",
+                  "pm.test('body is empty', () => {",
+                  "  pm.expect(pm.response.text()).to.eql('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deleted trip is gone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{tripId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "tripId",
+      "value": ""
+    },
+    {
+      "key": "tripTitle",
+      "value": ""
+    },
+    {
+      "key": "destinationId",
+      "value": ""
+    },
+    {
+      "key": "secondDestinationId",
+      "value": ""
+    }
+  ]
+}

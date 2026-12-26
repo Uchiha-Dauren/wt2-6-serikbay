@@ -16,9 +16,36 @@
     <tr><th>Start date</th><td><%= trip.startDate %></td></tr>
     <tr><th>End date</th><td><%= trip.endDate %></td></tr>
     <tr><th>Budget</th><td><%= trip.budget.toLocaleString('en-US') %> KZT</td></tr>
+    <tr><th>Planned cost</th><td><%= trip.plannedCost.toLocaleString('en-US') %> KZT</td></tr>
     <tr><th>Created at</th><td><%= trip.createdAt %></td></tr>
     <tr><th>Updated at</th><td><%= trip.updatedAt %></td></tr>
   </table>
+
+  <h2>Destinations</h2>
+  <% if (trip.destinations.length === 0) { %>
+    <p>No destinations planned yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Destination</th>
+          <th>Nights</th>
+          <th>Cost (KZT)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% trip.destinations.forEach((destination) => { %>
+          <tr>
+            <td><%= destination.visitOrder %></td>
+            <td><%= destination.name %>, <%= destination.country %></td>
+            <td><%= destination.nights %></td>
+            <td><%= destination.cost.toLocaleString('en-US') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
 
   <div class="actions">
     <a class="btn btn-primary" href="/trips/<%= trip.id %>/edit">Edit</a>

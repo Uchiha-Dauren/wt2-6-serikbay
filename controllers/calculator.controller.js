@@ -17,7 +17,7 @@ function showCalculator(req, res) {
   }
 
   const validation = validateTripInput(req.query);
-  if (!validation.valid) {
+  if (!validation.ok) {
     return res.status(400).render('calculator', {
       title: 'Road-Trip Calculator',
       values: req.query,
@@ -26,7 +26,7 @@ function showCalculator(req, res) {
     });
   }
 
-  const result = calculateTrip(validation.data);
+  const result = calculateTrip(validation.values);
   res.render('calculator', {
     title: 'Road-Trip Calculator',
     values: req.query,
@@ -37,16 +37,16 @@ function showCalculator(req, res) {
 
 function calculateApi(req, res) {
   const validation = validateTripInput(req.query);
-  if (!validation.valid) {
+  if (!validation.ok) {
     return res.status(400).json({
       error: 'ValidationError',
       details: validation.errors,
     });
   }
 
-  const result = calculateTrip(validation.data);
+  const result = calculateTrip(validation.values);
   res.json({
-    input: validation.data,
+    input: validation.values,
     result,
     calculatedAt: new Date().toISOString(),
   });

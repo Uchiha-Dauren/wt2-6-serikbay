@@ -2,7 +2,7 @@
 
 <section class="card">
   <h1>Road-Trip Cost Calculator</h1>
-  <p>Calculate fuel cost and split it across passengers (A1 calculator integrated into A2).</p>
+  <p>Calculate fuel cost and split it across passengers.</p>
 
   <% if (errors) { %>
     <div class="alert alert-error">
@@ -44,7 +44,6 @@
     <div class="result-box">
       <h2>Result</h2>
       <p>Fuel needed: <strong><%= result.fuelNeeded %> L</strong></p>
-      <p>Fuel cost: <strong><%= result.fuelCost %> KZT</strong></p>
       <p>Total cost: <strong><%= result.totalCost %> KZT</strong></p>
       <p>Cost per passenger: <strong><%= result.costPerPassenger %> KZT</strong></p>
       <p>Round-trip cost: <strong><%= result.roundTripCost %> KZT</strong></p>
