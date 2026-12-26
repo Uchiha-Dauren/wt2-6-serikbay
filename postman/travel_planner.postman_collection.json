@@ -5,7 +5,7 @@
   },
   "item": [
     {
-      "name": "Trips and stops",
+      "name": "Trips and destinations",
       "item": [
         {
           "name": "List trips",
@@ -69,7 +69,7 @@
           "response": []
         },
         {
-          "name": "List places",
+          "name": "List destinations",
           "event": [
             {
               "listen": "test",
@@ -77,13 +77,13 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('is an array of places', () => {",
+                  "pm.test('is an array of destinations', () => {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body).to.be.an('array').that.is.not.empty;",
                   "  pm.expect(body[0]).to.include.all.keys('id', 'name', 'country', 'latitude', 'longitude');",
                   "});",
-                  "pm.collectionVariables.set('placeId', pm.response.json()[0].id);",
-                  "pm.collectionVariables.set('secondPlaceId', pm.response.json()[1].id);"
+                  "pm.collectionVariables.set('destinationId', pm.response.json()[0].id);",
+                  "pm.collectionVariables.set('secondDestinationId', pm.response.json()[1].id);"
                 ]
               }
             }
@@ -92,13 +92,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/places",
+              "raw": "{{baseUrl}}/api/destinations",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "places"
+                "destinations"
               ]
             }
           },
@@ -212,7 +212,7 @@
           "response": []
         },
         {
-          "name": "Add stop",
+          "name": "Add destination",
           "event": [
             {
               "listen": "test",
@@ -220,12 +220,11 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 201', () => pm.response.to.have.status(201));",
-                  "pm.test('returns the created stop', () => {",
+                  "pm.test('returns the created visit', () => {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body.tripId).to.eql(pm.collectionVariables.get('tripId'));",
-                  "  pm.expect(body).to.include({ position: 1, nights: 2, cost: 50000 });",
-                  "});",
-                  "pm.collectionVariables.set('stopId', pm.response.json().id);"
+                  "  pm.expect(body).to.include({ visitOrder: 1, nights: 2, cost: 50000 });",
+                  "});"
                 ]
               }
             }
@@ -239,7 +238,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/trips/{{tripId}}/stops",
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -247,12 +246,12 @@
                 "api",
                 "trips",
                 "{{tripId}}",
-                "stops"
+                "destinations"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"placeId\": \"{{placeId}}\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
+              "raw": "{\n  \"destinationId\": \"{{destinationId}}\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -263,7 +262,7 @@
           "response": []
         },
         {
-          "name": "List trip stops",
+          "name": "List trip destinations",
           "event": [
             {
               "listen": "test",
@@ -271,10 +270,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('is an array with one stop', () => {",
+                  "pm.test('is an array with one destination', () => {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body).to.be.an('array').with.lengthOf(1);",
-                  "  pm.expect(body[0].id).to.eql(pm.collectionVariables.get('stopId'));",
+                  "  pm.expect(body[0].destinationId).to.eql(pm.collectionVariables.get('destinationId'));",
                   "});"
                 ]
               }
@@ -284,7 +283,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/trips/{{tripId}}/stops",
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -292,14 +291,14 @@
                 "api",
                 "trips",
                 "{{tripId}}",
-                "stops"
+                "destinations"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "Get trip with stops",
+          "name": "Get trip with destinations",
           "event": [
             {
               "listen": "test",
@@ -307,11 +306,11 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('has nested stops and planned cost', () => {",
+                  "pm.test('has nested destinations and planned cost', () => {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body.plannedCost).to.eql(50000);",
-                  "  pm.expect(body.stops).to.have.lengthOf(1);",
-                  "  pm.expect(body.stops[0].place).to.have.all.keys('id', 'name', 'country', 'latitude', 'longitude');",
+                  "  pm.expect(body.destinations).to.have.lengthOf(1);",
+                  "  pm.expect(body.destinations[0]).to.have.all.keys('id', 'name', 'country', 'latitude', 'longitude', 'visitOrder', 'nights', 'cost');",
                   "});"
                 ]
               }
@@ -335,7 +334,7 @@
           "response": []
         },
         {
-          "name": "Get trip with weather",
+          "name": "Get trip with external data",
           "event": [
             {
               "listen": "test",
@@ -343,9 +342,11 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('stops have weather', () => {",
-                  "  const { weather } = pm.response.json().stops[0];",
-                  "  pm.expect(weather).to.have.all.keys('temperatureC', 'windSpeedKmh', 'precipitationMm', 'observedAt', 'roadRisk');",
+                  "pm.test('has weather, country and local budget', () => {",
+                  "  const { destinations, external } = pm.response.json();",
+                  "  pm.expect(destinations[0].weather).to.have.all.keys('temperatureC', 'windSpeedKmh', 'precipitationMm', 'observedAt', 'roadRisk');",
+                  "  pm.expect(external.country.code).to.eql('KZ');",
+                  "  pm.expect(external.budgetInLocalCurrency).to.eql(100000);",
                   "});"
                 ]
               }
@@ -377,7 +378,7 @@
       ]
     },
     {
-      "name": "Report and weather",
+      "name": "Report and external API",
       "item": [
         {
           "name": "Costs by country",
@@ -391,7 +392,7 @@
                   "pm.test('rows have aggregates', () => {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body).to.be.an('array').that.is.not.empty;",
-                  "  pm.expect(body[0]).to.have.all.keys('country', 'tripsCount', 'stopsCount', 'totalNights', 'totalCost', 'averageStopCost');",
+                  "  pm.expect(body[0]).to.have.all.keys('country', 'tripsCount', 'visitsCount', 'totalNights', 'totalCost', 'averageCost');",
                   "});"
                 ]
               }
@@ -500,6 +501,89 @@
                 {
                   "key": "q",
                   "value": "Almaty"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Country by code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has cleaned fields only', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys('code', 'name', 'capital', 'currency', 'currencyName', 'languages', 'rateToKzt');",
+                  "  pm.expect(body.currency).to.eql('JPY');",
+                  "  pm.expect(body.rateToKzt).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/country?q=JP",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "country"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "JP"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rate to KZT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has a rate', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys('currency', 'rateToKzt', 'updatedAt');",
+                  "  pm.expect(body.rateToKzt).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/rate?q=USD",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "rate"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "USD"
                 }
               ]
             }
@@ -682,7 +766,7 @@
           "response": []
         },
         {
-          "name": "400 unknown place",
+          "name": "400 unknown destination",
           "event": [
             {
               "listen": "test",
@@ -709,7 +793,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/trips/{{tripId}}/stops",
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -717,12 +801,12 @@
                 "api",
                 "trips",
                 "{{tripId}}",
-                "stops"
+                "destinations"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"placeId\": \"00000000-0000-4000-8000-000000000000\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
+              "raw": "{\n  \"destinationId\": \"00000000-0000-4000-8000-000000000000\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -939,6 +1023,90 @@
           "response": []
         },
         {
+          "name": "400 country code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadRequest');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/country?q=Japan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "country"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Japan"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 currency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error body is safe', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "  pm.expect(pm.response.text()).to.not.include('violates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/rate?q=ZZZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "rate"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ZZZ"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "409 duplicate trip",
           "event": [
             {
@@ -988,7 +1156,7 @@
           "response": []
         },
         {
-          "name": "409 duplicate stop",
+          "name": "409 duplicate destination",
           "event": [
             {
               "listen": "test",
@@ -1015,7 +1183,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/trips/{{tripId}}/stops",
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1023,12 +1191,12 @@
                 "api",
                 "trips",
                 "{{tripId}}",
-                "stops"
+                "destinations"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"placeId\": \"{{placeId}}\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
+              "raw": "{\n  \"destinationId\": \"{{destinationId}}\",\n  \"nights\": 2,\n  \"cost\": 50000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1039,7 +1207,7 @@
           "response": []
         },
         {
-          "name": "409 stop over budget",
+          "name": "409 destination over budget",
           "event": [
             {
               "listen": "test",
@@ -1066,7 +1234,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/trips/{{tripId}}/stops",
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1074,12 +1242,12 @@
                 "api",
                 "trips",
                 "{{tripId}}",
-                "stops"
+                "destinations"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"placeId\": \"{{secondPlaceId}}\",\n  \"nights\": 1,\n  \"cost\": 60000\n}",
+              "raw": "{\n  \"destinationId\": \"{{secondDestinationId}}\",\n  \"nights\": 1,\n  \"cost\": 60000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1090,7 +1258,7 @@
           "response": []
         },
         {
-          "name": "Stops after rollback",
+          "name": "Destinations after rollback",
           "event": [
             {
               "listen": "test",
@@ -1098,7 +1266,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('rejected stop was not saved', () => {",
+                  "pm.test('rejected destination was not saved', () => {",
                   "  pm.expect(pm.response.json()).to.have.lengthOf(1);",
                   "});"
                 ]
@@ -1109,7 +1277,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/trips/{{tripId}}/stops",
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1117,14 +1285,14 @@
                 "api",
                 "trips",
                 "{{tripId}}",
-                "stops"
+                "destinations"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "409 delete trip with stops",
+          "name": "409 delete trip with destinations",
           "event": [
             {
               "listen": "test",
@@ -1207,7 +1375,7 @@
       "name": "Delete",
       "item": [
         {
-          "name": "Delete stop",
+          "name": "Remove destination",
           "event": [
             {
               "listen": "test",
@@ -1226,7 +1394,7 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/trips/{{tripId}}/stops/{{stopId}}",
+              "raw": "{{baseUrl}}/api/trips/{{tripId}}/destinations/{{destinationId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1234,8 +1402,8 @@
                 "api",
                 "trips",
                 "{{tripId}}",
-                "stops",
-                "{{stopId}}"
+                "destinations",
+                "{{destinationId}}"
               ]
             }
           },
@@ -1323,15 +1491,11 @@
       "value": ""
     },
     {
-      "key": "stopId",
+      "key": "destinationId",
       "value": ""
     },
     {
-      "key": "placeId",
-      "value": ""
-    },
-    {
-      "key": "secondPlaceId",
+      "key": "secondDestinationId",
       "value": ""
     }
   ]
