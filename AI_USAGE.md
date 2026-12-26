@@ -10,6 +10,5 @@ Claude was given the assignment text and the Assignment 2 repository and generat
 - clients for Open-Meteo, REST Countries and ExchangeRate-API and their tests
 - the Postman collection and `README.md`
 
-It also found and fixed the calculator bug left from Assignment 2.
-
-Claude ran the unit tests and the Postman collection against a local PostgreSQL 16. The external APIs were replaced with a mock server in these runs.
+I set up PostgreSQL 17 locally, ran the project and checked the trips page
+and the three external endpoints (weather, country, rate) with the real APIs.
