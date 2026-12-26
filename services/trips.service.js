@@ -1,5 +1,6 @@
 const repo = require('../models/trips.repository');
 const weatherClient = require('./open-meteo.client');
+const countryService = require('./country.service');
 const createHttpError = require('../lib/http-error');
 
 const ALLOWED_STATUSES = new Set(['planned', 'ongoing', 'done']);
@@ -67,18 +68,32 @@ async function getTripById(id) {
   return repo.findById(id);
 }
 
-async function addWeather(trip) {
-  const stops = await Promise.all(
-    trip.stops.map(async (stop) => {
-      try {
-        const weather = await weatherClient.getCurrentWeather(stop.place.latitude, stop.place.longitude);
-        return { ...stop, weather };
-      } catch {
-        return { ...stop, weather: null };
-      }
-    })
-  );
-  return { ...trip, stops };
+async function orNull(promise) {
+  try {
+    return await promise;
+  } catch {
+    return null;
+  }
+}
+
+async function addExternal(trip) {
+  const [countryResult, destinations] = await Promise.all([
+    orNull(countryService.getCountryWithRate(trip.country)),
+    Promise.all(
+      trip.destinations.map(async (destination) => ({
+        ...destination,
+        weather: await orNull(
+          weatherClient.getCurrentWeather(destination.latitude, destination.longitude)
+        ),
+      }))
+    ),
+  ]);
+
+  const country = countryResult ? countryResult.data : null;
+  const budgetInLocalCurrency =
+    country && country.rateToKzt ? Math.round(trip.budget / country.rateToKzt) : null;
+
+  return { ...trip, destinations, external: { country, budgetInLocalCurrency } };
 }
 
 function toTripFields(data) {
@@ -106,7 +121,7 @@ module.exports = {
   listTrips,
   listTripsPage,
   getTripById,
-  addWeather,
+  addExternal,
   createTrip,
   updateTrip,
   deleteTrip,

@@ -111,7 +111,7 @@ async function listApi(req, res) {
 }
 
 async function showApi(req, res) {
-  const trip = req.query.include === 'external' ? await tripsService.addWeather(req.item) : req.item;
+  const trip = req.query.include === 'external' ? await tripsService.addExternal(req.item) : req.item;
   res.json(trip);
 }
 
