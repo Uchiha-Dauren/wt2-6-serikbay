@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
-DROP TABLE IF EXISTS trip_stops;
-DROP TABLE IF EXISTS places;
+DROP TABLE IF EXISTS trip_destinations;
+DROP TABLE IF EXISTS destinations;
 DROP TABLE IF EXISTS trips;
 
 CREATE TABLE trips (
@@ -23,37 +23,38 @@ CREATE TABLE trips (
   CONSTRAINT trips_status_check CHECK (status IN ('planned', 'ongoing', 'done'))
 );
 
-CREATE TABLE places (
+CREATE TABLE destinations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name varchar(100) NOT NULL,
   country char(2) NOT NULL,
   latitude numeric(8, 5) NOT NULL,
   longitude numeric(8, 5) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT places_name_country_unique UNIQUE (name, country),
-  CONSTRAINT places_country_check CHECK (country ~ '^[A-Z]{2}$'),
-  CONSTRAINT places_latitude_check CHECK (latitude BETWEEN -90 AND 90),
-  CONSTRAINT places_longitude_check CHECK (longitude BETWEEN -180 AND 180)
+  CONSTRAINT destinations_name_country_unique UNIQUE (name, country),
+  CONSTRAINT destinations_country_check CHECK (country ~ '^[A-Z]{2}$'),
+  CONSTRAINT destinations_latitude_check CHECK (latitude BETWEEN -90 AND 90),
+  CONSTRAINT destinations_longitude_check CHECK (longitude BETWEEN -180 AND 180)
 );
 
-CREATE TABLE trip_stops (
+CREATE TABLE trip_destinations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   trip_id uuid NOT NULL,
-  place_id uuid NOT NULL,
-  position integer NOT NULL,
+  destination_id uuid NOT NULL,
+  visit_order integer NOT NULL,
   nights integer NOT NULL DEFAULT 1,
   cost numeric(12, 2) NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT trip_stops_trip_fk FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE RESTRICT,
-  CONSTRAINT trip_stops_place_fk FOREIGN KEY (place_id) REFERENCES places (id) ON DELETE RESTRICT,
-  CONSTRAINT trip_stops_trip_place_unique UNIQUE (trip_id, place_id),
-  CONSTRAINT trip_stops_position_check CHECK (position > 0),
-  CONSTRAINT trip_stops_nights_check CHECK (nights >= 0),
-  CONSTRAINT trip_stops_cost_check CHECK (cost >= 0)
+  CONSTRAINT trip_destinations_trip_fk FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE RESTRICT,
+  CONSTRAINT trip_destinations_destination_fk FOREIGN KEY (destination_id) REFERENCES destinations (id) ON DELETE RESTRICT,
+  CONSTRAINT trip_destinations_trip_destination_unique UNIQUE (trip_id, destination_id),
+  CONSTRAINT trip_destinations_visit_order_unique UNIQUE (trip_id, visit_order),
+  CONSTRAINT trip_destinations_visit_order_check CHECK (visit_order > 0),
+  CONSTRAINT trip_destinations_nights_check CHECK (nights >= 0),
+  CONSTRAINT trip_destinations_cost_check CHECK (cost >= 0)
 );
 
 CREATE INDEX trips_title_trgm_idx ON trips USING gin (title gin_trgm_ops);
 CREATE INDEX trips_country_idx ON trips (country);
 CREATE INDEX trips_start_date_idx ON trips (start_date);
-CREATE INDEX trip_stops_trip_id_idx ON trip_stops (trip_id);
-CREATE INDEX trip_stops_place_id_idx ON trip_stops (place_id);
+CREATE INDEX trip_destinations_trip_id_idx ON trip_destinations (trip_id);
+CREATE INDEX trip_destinations_destination_id_idx ON trip_destinations (destination_id);

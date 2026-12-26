@@ -21,26 +21,26 @@
     <tr><th>Updated at</th><td><%= trip.updatedAt %></td></tr>
   </table>
 
-  <h2>Stops</h2>
-  <% if (trip.stops.length === 0) { %>
-    <p>No stops planned yet.</p>
+  <h2>Destinations</h2>
+  <% if (trip.destinations.length === 0) { %>
+    <p>No destinations planned yet.</p>
   <% } else { %>
     <table class="data-table">
       <thead>
         <tr>
           <th>#</th>
-          <th>Place</th>
+          <th>Destination</th>
           <th>Nights</th>
           <th>Cost (KZT)</th>
         </tr>
       </thead>
       <tbody>
-        <% trip.stops.forEach((stop) => { %>
+        <% trip.destinations.forEach((destination) => { %>
           <tr>
-            <td><%= stop.position %></td>
-            <td><%= stop.place.name %>, <%= stop.place.country %></td>
-            <td><%= stop.nights %></td>
-            <td><%= stop.cost.toLocaleString('en-US') %></td>
+            <td><%= destination.visitOrder %></td>
+            <td><%= destination.name %>, <%= destination.country %></td>
+            <td><%= destination.nights %></td>
+            <td><%= destination.cost.toLocaleString('en-US') %></td>
           </tr>
         <% }) %>
       </tbody>

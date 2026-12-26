@@ -67,33 +67,30 @@ async function count({ q, status } = {}) {
 async function findById(id) {
   const { rows } = await pool.query(
     `SELECT t.*,
-            s.id AS stop_id, s.position, s.nights, s.cost,
-            p.id AS place_id, p.name AS place_name, p.country AS place_country,
-            p.latitude, p.longitude
+            d.id AS destination_id, d.name AS destination_name,
+            d.country AS destination_country, d.latitude, d.longitude,
+            td.visit_order, td.nights, td.cost
      FROM trips t
-     LEFT JOIN trip_stops s ON s.trip_id = t.id
-     LEFT JOIN places p ON p.id = s.place_id
+     LEFT JOIN trip_destinations td ON td.trip_id = t.id
+     LEFT JOIN destinations d ON d.id = td.destination_id
      WHERE t.id = $1
-     ORDER BY s.position`,
+     ORDER BY td.visit_order`,
     [id]
   );
   if (rows.length === 0) return null;
 
   const trip = toTrip(rows[0]);
-  trip.stops = rows
-    .filter((row) => row.stop_id !== null)
+  trip.destinations = rows
+    .filter((row) => row.destination_id !== null)
     .map((row) => ({
-      id: row.stop_id,
-      position: row.position,
+      id: row.destination_id,
+      name: row.destination_name,
+      country: row.destination_country,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      visitOrder: row.visit_order,
       nights: row.nights,
       cost: row.cost,
-      place: {
-        id: row.place_id,
-        name: row.place_name,
-        country: row.place_country,
-        latitude: row.latitude,
-        longitude: row.longitude,
-      },
     }));
   return trip;
 }

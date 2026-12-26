@@ -12,7 +12,7 @@ INSERT INTO trips (id, title, country, start_date, end_date, budget, status, cre
   ('11111111-1111-4111-8111-111111111111', 'Tbilisi to Batumi Road Trip', 'GE', '2027-06-12', '2027-06-21', 520000, 'planned', '2026-12-14T18:25:00Z', '2026-12-14T18:25:00Z'),
   ('11111111-1111-4111-8111-111111111112', 'Charyn Canyon Day Trip', 'KZ', '2027-05-01', '2027-05-01', 30000, 'planned', '2026-12-18T10:50:00Z', '2026-12-18T10:50:00Z');
 
-INSERT INTO places (id, name, country, latitude, longitude) VALUES
+INSERT INTO destinations (id, name, country, latitude, longitude) VALUES
   ('22222222-2222-4222-8222-222222222201', 'Astana', 'KZ', 51.1801, 71.446),
   ('22222222-2222-4222-8222-222222222202', 'Karaganda', 'KZ', 49.8019, 73.1021),
   ('22222222-2222-4222-8222-222222222203', 'Almaty', 'KZ', 43.25, 76.91667),
@@ -32,7 +32,7 @@ INSERT INTO places (id, name, country, latitude, longitude) VALUES
   ('22222222-2222-4222-8222-222222222217', 'Tbilisi', 'GE', 41.69411, 44.83368),
   ('22222222-2222-4222-8222-222222222218', 'Batumi', 'GE', 41.64228, 41.63392);
 
-INSERT INTO trip_stops (trip_id, place_id, position, nights, cost) VALUES
+INSERT INTO trip_destinations (trip_id, destination_id, visit_order, nights, cost) VALUES
   ('11111111-1111-4111-8111-111111111101', '22222222-2222-4222-8222-222222222201', 1, 0, 12000),
   ('11111111-1111-4111-8111-111111111101', '22222222-2222-4222-8222-222222222202', 2, 1, 28000),
   ('11111111-1111-4111-8111-111111111101', '22222222-2222-4222-8222-222222222203', 3, 7, 115000),
@@ -57,7 +57,7 @@ UPDATE trips
 SET planned_cost = totals.cost
 FROM (
   SELECT trip_id, SUM(cost) AS cost
-  FROM trip_stops
+  FROM trip_destinations
   GROUP BY trip_id
 ) AS totals
 WHERE trips.id = totals.trip_id;
